@@ -3,7 +3,7 @@ from Bio import SeqIO
 print(Bio.__version__)
 import os
 
-def RtoP(sequence):
+def RtoPtr(sequence):
     sequence_real = sequence[sequence.index("AUG"):]  # Start translation from the first AUG
     codon_table = {
         'UUU': 'F', 'UUC': 'F', 'UUA': 'L', 'UUG': 'L',
@@ -26,19 +26,24 @@ def RtoP(sequence):
     }
 
     protein_sequence = ""
+    real_transcript = ""
     for i in range(0, len(sequence_real), 3):
         codon = sequence_real[i:i+3]
         if codon in codon_table:
             if codon_table[codon] == '*':
+                protein_sequence += '*'  # Add stop codon to the protein sequence
+                real_transcript += codon
                 break  # Stop translation at stop codon
             else:
                 protein_sequence += codon_table[codon]
+                real_transcript += codon
             #print(protein_sequence)
         else:
             protein_sequence += 'X'
-            #print(protein_sequence)
+            real_transcript += codon
+            #2-letter, 1-letter remnants
 
-    return protein_sequence
+    return protein_sequence, real_transcript
 
 def category(sequence):
     has_T_or_U = 'T' in sequence or 'U' in sequence
@@ -52,14 +57,14 @@ def category(sequence):
 
 
 
-def SeqtoP(sequence):
+def SeqtoPtr(sequence):
     if category(sequence) == "DNA":
         table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
         Transcript = sequence.translate(str.maketrans(table))[::-1]
         print(Transcript)
-        return RtoP(Transcript)
+        return RtoPtr(Transcript)
     elif category(sequence) == "RNA":
-        return RtoP(sequence)
+        return RtoPtr(sequence)
     else:
         return category(sequence)
 
@@ -76,7 +81,7 @@ SeqIO.write(dummy, "lacz.fasta", "fasta")
 def Fasta_to_P(fasta_file):
     record = SeqIO.read(fasta_file, "fasta")
     #print(record)
-    new_sequence = SeqtoP(str(record.seq))
+    new_sequence = SeqtoPtr(str(record.seq))[0]  # Get the protein sequence from the tuple returned by SeqtoPtr
     SeqIO.write(SeqRecord(Seq(new_sequence), id=record.id, description=record.description), "output.fasta", "fasta")
     return new_sequence
 

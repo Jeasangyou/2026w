@@ -1,3 +1,4 @@
+## 종결 코돈의 RSCU는 존재하는가? 일단 존재한다고 간주하고 종결 코돈 간 같은 아미노산으로 취급해보자
 #UUU 714298  UCU 618711  UAU 495699  UGU 430311
 #UUC 824692  UCC 718892  UAC 622407  UGC 513028
 #UUA  311881  UCA 496448  UAA   40285  UGA   63237
@@ -57,7 +58,7 @@ codon_table = {
         'UAA': '*', 'UAG': '*', 'UGA': '*'
     }
 
-def RtoP(sequence):
+def RtoPtr(sequence):
     sequence_real = sequence[sequence.index("AUG"):]  # Start translation from the first AUG
     codon_table = {
         'UUU': 'F', 'UUC': 'F', 'UUA': 'L', 'UUG': 'L',
@@ -80,17 +81,24 @@ def RtoP(sequence):
     }
 
     protein_sequence = ""
+    real_transcript = ""
     for i in range(0, len(sequence_real), 3):
         codon = sequence_real[i:i+3]
         if codon in codon_table:
             if codon_table[codon] == '*':
+                protein_sequence += '*'  # Add stop codon to the protein sequence
+                real_transcript += codon
                 break  # Stop translation at stop codon
             else:
                 protein_sequence += codon_table[codon]
+                real_transcript += codon
+            #print(protein_sequence)
         else:
             protein_sequence += 'X'
+            real_transcript += codon
+            #2-letter, 1-letter remnants
 
-    return protein_sequence
+    return protein_sequence, real_transcript
 
 def category(sequence):
     has_T_or_U = 'T' in sequence or 'U' in sequence
@@ -102,19 +110,65 @@ def category(sequence):
     else:
         return "Cannot determine the type of sequence"
 
-def SeqtoP(sequence):
+def SeqtoPtr(sequence):
     if category(sequence) == "DNA":
         table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
         Transcript = sequence.translate(str.maketrans(table))[::-1]
         print(Transcript)
-        return RtoP(Transcript)
+        return RtoPtr(Transcript)
     elif category(sequence) == "RNA":
-        return RtoP(sequence)
+        return RtoPtr(sequence)
     else:
         return category(sequence)
 
-def RSCU(sequence):
-    if category(sequence) == "DNA":
-            table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
-            Transcript = sequence.translate(str.maketrans(table))[::-1]
-            sequence_real = Transcript[Transcript.index("AUG"):]
+def find_codon(AA):
+    Codon_all = []
+    for key, value in codon_table.items():
+        if value == AA:
+            #print(key)
+            Codon_all.append(key)
+    return Codon_all
+
+def RSCU_value(codon):
+    AA = codon_table[codon]
+    Codon_all = find_codon(AA)
+    Summation = sum(kazusa_table[i] for i in Codon_all)
+    RSCU_value = kazusa_table[codon] / (Summation / len(Codon_all))
+    return RSCU_value
+
+
+def RSCU_obs(sequence):
+    transcript = SeqtoPtr(sequence)[1]
+    AA_sequence = SeqtoPtr(sequence)[0]
+    if len(transcript) % 3 != 0:
+        transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+        print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    RSCU_obs_dict = {}
+    for i in range(0, len(transcript), 3):
+        codon = transcript[i:i+3]
+        if codon in kazusa_table:
+            RSCU_obs_dict["Robs"+str(i//3+1)] = RSCU_value(codon)
+            print(f"Codon: {codon}, RSCU_obs: {RSCU_value(codon)}")
+    return RSCU_obs_dict
+
+def RSCU_max(sequence):
+    transcript = SeqtoPtr(sequence)[1]
+    AA_sequence = SeqtoPtr(sequence)[0]
+    if len(transcript) % 3 != 0:
+        transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+        print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    RSCU_max_dict = {}
+    for i in range(0, len(transcript), 3):
+        codon = transcript[i:i+3]
+        if codon in kazusa_table:
+            AA = codon_table[codon]
+            Codon_all = find_codon(AA)
+            RSCU_max_dict["Rmax"+str(i//3+1)] = len(Codon_all)
+    return RSCU_max_dict
+
+
+print(SeqtoPtr("TCACGACGGGGCCCCGGGCAT"))
+print(RSCU_obs("TCACGACGGGGCCCCGGGCAT"))
+print(RSCU_max("TCACGACGGGGCCCCGGGCAT"))
+
+
