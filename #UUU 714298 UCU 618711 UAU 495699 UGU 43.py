@@ -114,7 +114,7 @@ def SeqtoPtr(sequence):
     if category(sequence) == "DNA":
         table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
         Transcript = sequence.translate(str.maketrans(table))[::-1]
-        print(Transcript)
+        #print(Transcript)
         return RtoPtr(Transcript)
     elif category(sequence) == "RNA":
         return RtoPtr(sequence)
@@ -163,12 +163,45 @@ def RSCU_max(sequence):
         if codon in kazusa_table:
             AA = codon_table[codon]
             Codon_all = find_codon(AA)
-            RSCU_max_dict["Rmax"+str(i//3+1)] = len(Codon_all)
+            RSCU_max_dict["Rmax"+str(i//3+1)] = max(RSCU_value(c) for c in Codon_all)
     return RSCU_max_dict
 
+#print(SeqtoPtr("TCACGACGGGGCCCCGGGCAT"))
+#print(RSCU_obs("TCACGACGGGGCCCCGGGCAT"))
+print(RSCU_obs("CACGACGGGGCCCCGGGCAT"))
+#print(RSCU_max("TCACGACGGGGCCCCGGGCAT"))
+print(RSCU_max("CACGACGGGGCCCCGGGCAT"))
 
-print(SeqtoPtr("TCACGACGGGGCCCCGGGCAT"))
-print(RSCU_obs("TCACGACGGGGCCCCGGGCAT"))
-print(RSCU_max("TCACGACGGGGCCCCGGGCAT"))
+def CAI_obs(sequence):
+    transcript = SeqtoPtr(sequence)[1]
+    transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+    print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    CAI_obs = 1
+    for i in range(0, len(transcript)//3):
+        codon = transcript[i*3:i*3+3]
+        CAI_obs *= RSCU_value(codon)
+    CAI_obs_final = CAI_obs ** (1/(len(transcript)//3))
+    return CAI_obs_final
+
+def CAI_max(sequence):
+    transcript = SeqtoPtr(sequence)[1]
+    transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+    print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    CAI_max = 1
+    for i in range(0, len(transcript)//3):
+        codon = transcript[i*3:i*3+3]
+        AA = codon_table[codon]
+        Codon_all = find_codon(AA)
+        max_RSCU_value = max(RSCU_value(c) for c in Codon_all)
+        CAI_max *= max_RSCU_value
+    CAI_max_final = CAI_max ** (1/(len(transcript)//3))
+    return CAI_max_final
+
+def CAI(sequence):
+    CAI_final = CAI_obs(sequence) / CAI_max(sequence)
+    return CAI_final
 
 
+print("CAI_obs:", CAI_obs("CACGACGGGGCCCCGGGCAT"))
+print("CAI_max:", CAI_max("CACGACGGGGCCCCGGGCAT"))
+print("CAI:", CAI("CACGACGGGGCCCCGGGCAT"))
