@@ -1,3 +1,4 @@
+#fromFastatoFasta
 import Bio
 from Bio import SeqIO
 print(Bio.__version__)
