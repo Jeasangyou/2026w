@@ -1,6 +1,7 @@
 #bicodon 다운로드만 2시간 걸림. 다운 눌러 놓고 오후에 할 것
 import numpy as np
 import pandas as pd
+import csv
 
 codon_table = {
         'UUU': 'F', 'UUC': 'F', 'UUA': 'L', 'UUG': 'L',
@@ -75,19 +76,6 @@ def category(sequence):
         return "Cannot determine the type of sequence"
 
 
-
-def SeqtoPtr(sequence):
-    if category(sequence) == "DNA":
-        table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
-        Transcript = sequence.translate(str.maketrans(table))[::-1]
-        print(Transcript)
-        return RtoPtr(Transcript)
-    elif category(sequence) == "RNA":
-        return RtoPtr(sequence)
-    else:
-        return category(sequence)
-
-
 def find_codon(AA):
     Codon_all = []
     for key, value in codon_table.items():
@@ -96,5 +84,12 @@ def find_codon(AA):
             Codon_all.append(key)
     return Codon_all
 
-bicodon_freq = np.zeros((64, 64))
+
+f = open("human_bicodon_frequency.csv", "r")
+reader = csv.DictReader(f)
+
+for row in reader:
+    print(row)
+
+f.close()
 

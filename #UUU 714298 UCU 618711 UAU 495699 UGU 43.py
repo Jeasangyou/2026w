@@ -175,8 +175,9 @@ print(RSCU_max("CACGACGGGGCCCCGGGCAT"))
 
 def CAI_obs(sequence):
     transcript = SeqtoPtr(sequence)[1]
-    transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
-    print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    if len(transcript) % 3 != 0:
+            transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+            print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
     CAI_obs = 1
     for i in range(0, len(transcript)//3):
         codon = transcript[i*3:i*3+3]
@@ -186,8 +187,9 @@ def CAI_obs(sequence):
 
 def CAI_max(sequence):
     transcript = SeqtoPtr(sequence)[1]
-    transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
-    print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
+    if len(transcript) % 3 != 0:
+            transcript = transcript[:-(len(transcript) % 3)]  # 뒤에서 1 또는 2번 염기 직전까지 남기기(진짜 코돈들만 살리기)
+            print("The transcript length is not a multiple of 3. Trimmed transcript:", transcript)
     CAI_max = 1
     for i in range(0, len(transcript)//3):
         codon = transcript[i*3:i*3+3]
