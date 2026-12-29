@@ -162,6 +162,7 @@ def difference(seq1, seq2):
 print(difference(base_sequence, mutation(base_sequence, 5)))
 
 
+print(M2_record.seq)
 
 
 

@@ -60,8 +60,8 @@ def category(sequence):
 
 def SeqtoPtr(sequence):
     if category(sequence) == "DNA":
-        table = {'T': 'A', 'A': 'U', 'C': 'G', 'G': 'C'}
-        Transcript = sequence.translate(str.maketrans(table))[::-1]
+        table = {'T': 'U'}
+        Transcript = sequence.translate(str.maketrans(table))
         print(Transcript)
         return RtoPtr(Transcript)
     elif category(sequence) == "RNA":
