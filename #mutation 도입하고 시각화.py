@@ -1,5 +1,7 @@
 #mutation 도입하고 시각화
 import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
 
 kazusa_table = {
         'UUU': 714298, 'UUC': 824692, 'UUA': 311881, 'UUG': 525688,
@@ -192,6 +194,11 @@ for i in range(93, 5148):
 #print(RtoP(Gp_CDS_RNA))
 #print(len(RtoP(Gp_CDS_RNA)))
 
+print(len(Gp_CDS_RNA))
+print(CAI(Gp_CDS_RNA))
+print(len(M2_CDS_RNA))
+print(CAI(M2_CDS_RNA))
+
 def TrpMet(CDS):
     TrpMet_index = []
     for i in range(0, len(CDS)//3 - 1):    #종결코돈에 대응하는 index가 포함되면 RtoP[i]에서 out of range 오류. 마지막 코돈은 어차피 번역 안 되니까 범위에서 제외하기
@@ -249,13 +256,18 @@ def con_mut(CDS, mut_number):
   mutated_CDS = CDS
   TrpMet_index = TrpMet(CDS)
   ##TrpMetindex
-  for i in range(1000):
+  for i in range(5000):
     mutated_CDS = mutation(mutated_CDS, mut_number, TrpMet_index)
     result_CAI.append(CAI(mutated_CDS))
     result_CDS.append(mutated_CDS)
   return(result_CAI)
 
-x = list(range(1000))
-y = con_mut(Gp_CDS_RNA, 4)
-plt.plot(x,y)
+#x = list(range(1000))
+y = con_mut(Gp_CDS_RNA, 5)
+z = con_mut(M2_CDS_RNA, 5)
+
+plt.hist(y, bins = 100, range = (0.58, 0.8), edgecolor = "black")
+plt.show()
+
+plt.hist(z, bins = 100, range = (0.58, 0.8), edgecolor = "black")
 plt.show()
